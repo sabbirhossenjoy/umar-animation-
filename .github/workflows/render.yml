@@ -1,0 +1,38 @@
+
+name: Render Umar Animation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract project ZIP
+        run: unzip -o umar-ma-video.zip -d .
+
+      - name: Install dependencies
+        working-directory: umar
+        run: npm install
+
+      - name: Render video
+        working-directory: umar
+        run: npx remotion render UmarMa out/umar-ma.mp4
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: umar-animation-video
+          path: umar/out/umar-ma.mp4
