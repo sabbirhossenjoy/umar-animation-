@@ -1,0 +1,38 @@
+name: Render Umar Animation
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "umar-ma-video.zip"
+      - ".github/workflows/render.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract ZIP
+        run: unzip -q umar-ma-video.zip -d extracted
+
+      - name: Install dependencies
+        working-directory: extracted/umar
+        run: npm install
+
+      - name: Render MP4
+        working-directory: extracted/umar
+        run: npm run render
+
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: Umar-Ma-MP4
+          path: extracted/umar/out/umar-ma.mp4
